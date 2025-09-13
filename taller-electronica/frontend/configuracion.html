@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚙️ Configuración del Taller</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .preview-logo {
+            max-width: 150px;
+            max-height: 150px;
+            border: 1px solid #ddd;
+            padding: 5px;
+            background: #fff;
+        }
+        .color-preview-box {
+            width: 30px;
+            height: 30px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            margin-left: 10px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-tools me-2"></i>
+            <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="nueva_orden.html">📝 Nueva Orden</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ordenes.html">📋 Órdenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="clientes.html">👥 Clientes</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">⚙️ Configuración del Taller</h4>
+                </div>
+                <div class="card-body">
+
+                    <form id="formConfiguracion">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Taller</label>
+                            <input type="text" class="form-control" id="nombre_taller" placeholder="Ej: Taller Electrónico XYZ">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Subir Logo (PNG o JPG)</label>
+                            <input type="file" class="form-control" id="logo_file" accept="image/*">
+                            <div class="form-text">Se convertirá automáticamente a base64</div>
+                            <div class="mt-2">
+                                <img id="preview_logo" class="preview-logo" src="" alt="Vista previa del logo">
+                            </div>
+                            <input type="hidden" id="logo_base64">
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label class="form-label">Color Primario</label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" id="color_primario" value="#007bff">
+                                    <span class="color-preview-box" id="preview_primario"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Color Secundario</label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" id="color_secundario" value="#6c757d">
+                                    <span class="color-preview-box" id="preview_secundario"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Color Éxito</label>
+                                <div class="input-group">
+                                    <input type="color" class="form-control form-control-color" id="color_exito" value="#28a745">
+                                    <span class="color-preview-box" id="preview_exito"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Texto de Pie de Página</label>
+                            <textarea class="form-control" id="texto_pie_pagina" rows="3" placeholder="Texto que aparecerá en el pie de las órdenes"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                💾 Guardar Configuración
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Cargar configuración actual al iniciar
+    document.addEventListener('DOMContentLoaded', cargarConfiguracion);
+
+    // Previsualizar colores
+    document.getElementById('color_primario').addEventListener('input', function() {
+        document.getElementById('preview_primario').style.backgroundColor = this.value;
+    });
+    document.getElementById('color_secundario').addEventListener('input', function() {
+        document.getElementById('preview_secundario').style.backgroundColor = this.value;
+    });
+    document.getElementById('color_exito').addEventListener('input', function() {
+        document.getElementById('preview_exito').style.backgroundColor = this.value;
+    });
+
+    // Convertir imagen a base64
+    document.getElementById('logo_file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('logo_base64').value = event.target.result;
+                document.getElementById('preview_logo').src = event.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // Cargar configuración actual
+    async function cargarConfiguracion() {
+        try {
+            const response = await fetch('http://localhost:3000/api/configuracion');
+            if (!response.ok) throw new Error('Error al cargar configuración');
+            const config = await response.json();
+
+            document.getElementById('nombre_taller').value = config.nombre_taller;
+            document.getElementById('color_primario').value = config.color_primario;
+            document.getElementById('color_secundario').value = config.color_secundario;
+            document.getElementById('color_exito').value = config.color_exito;
+            document.getElementById('texto_pie_pagina').value = config.texto_pie_pagina;
+
+            // Previsualizar colores
+            document.getElementById('preview_primario').style.backgroundColor = config.color_primario;
+            document.getElementById('preview_secundario').style.backgroundColor = config.color_secundario;
+            document.getElementById('preview_exito').style.backgroundColor = config.color_exito;
+
+            // Mostrar logo si existe
+            if (config.logo_base64) {
+                document.getElementById('preview_logo').src = config.logo_base64;
+                document.getElementById('logo_base64').value = config.logo_base64;
+            }
+        } catch (error) {
+            console.error('Error:', error);
+            alert('❌ Error al cargar la configuración. Se usarán valores por defecto.');
+        }
+    }
+
+    // Guardar configuración
+    document.getElementById('formConfiguracion').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const config = {
+            nombre_taller: document.getElementById('nombre_taller').value,
+            logo_base64: document.getElementById('logo_base64').value,
+            color_primario: document.getElementById('color_primario').value,
+            color_secundario: document.getElementById('color_secundario').value,
+            color_exito: document.getElementById('color_exito').value,
+            texto_pie_pagina: document.getElementById('texto_pie_pagina').value
+        };
+
+        try {
+            const response = await fetch('http://localhost:3000/api/configuracion', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(config)
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert('✅ Configuración guardada correctamente');
+                // Actualizar colores en tiempo real (opcional)
+                document.documentElement.style.setProperty('--color-primario', config.color_primario);
+                document.documentElement.style.setProperty('--color-secundario', config.color_secundario);
+                document.documentElement.style.setProperty('--color-exito', config.color_exito);
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.js"></script>
+<script>
+    // Cargar nombre del taller desde la configuración
+    document.addEventListener('DOMContentLoaded', async function() {
+        try {
+            const response = await fetch('http://localhost:3000/api/configuracion');
+            if (response.ok) {
+                const config = await response.json();
+                document.getElementById('nombreTaller').textContent = config.nombre_taller;
+            }
+        } catch (error) {
+            console.log('Usando configuración por defecto');
+        }
+    });
+</script>
+</body>
+</html>

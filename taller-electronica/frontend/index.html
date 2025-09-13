@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏠 Taller Electrónico - Sistema de Gestión</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        body { 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+            min-height: 100vh; 
+        }
+        .navbar-brand { 
+            font-weight: bold; 
+            font-size: 1.5rem; 
+        }
+        .card { 
+            border: none; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            transition: transform 0.3s; 
+        }
+        .card:hover { 
+            transform: translateY(-5px); 
+        }
+        .card-icon { 
+            font-size: 3rem; 
+            margin-bottom: 1rem; 
+        }
+        .footer { 
+            background: rgba(255,255,255,0.1); 
+            padding: 20px; 
+            border-radius: 10px; 
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-tools me-2"></i>
+                <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container py-5">
+        <div class="text-center mb-5">
+            <h1 class="display-4 text-white">Bienvenido al Sistema de Gestión</h1>
+            <p class="lead text-white-50">Administra tu taller de electrónica de forma profesional</p>
+        </div>
+
+        <div class="row g-4">
+            <!-- Módulo: Nueva Orden -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-icon text-primary">
+                        <i class="bi bi-file-earmark-plus"></i>
+                    </div>
+                    <h3>Nueva Orden</h3>
+                    <p class="text-muted">Crear nueva orden de trabajo para clientes</p>
+                    <a href="nueva_orden.html" class="btn btn-primary">Crear Orden</a>
+                </div>
+            </div>
+
+            <!-- Módulo: Gestión de Órdenes -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-icon text-success">
+                        <i class="bi bi-list-check"></i>
+                    </div>
+                    <h3>Órdenes de Trabajo</h3>
+                    <p class="text-muted">Ver, editar y gestionar todas las órdenes</p>
+                    <a href="ordenes.html" class="btn btn-success">Ver Órdenes</a>
+                </div>
+            </div>
+
+            <!-- Módulo: Gestión de Clientes -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-icon text-info">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <h3>Clientes</h3>
+                    <p class="text-muted">Administrar clientes y su información</p>
+                    <a href="clientes.html" class="btn btn-info">Gestionar Clientes</a>
+                </div>
+            </div>
+
+            <!-- Módulo: Seguimiento Público -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-icon text-warning">
+                        <i class="bi bi-search"></i>
+                    </div>
+                    <h3>Seguimiento</h3>
+                    <p class="text-muted">Página pública para clientes</p>
+                    <a href="seguimiento.html" class="btn btn-warning" target="_blank">Seguimiento</a>
+                </div>
+            </div>
+
+            <!-- Módulo: Configuración -->
+            <div class="col-md-4">
+                <div class="card text-center p-4">
+                    <div class="card-icon text-secondary">
+                        <i class="bi bi-gear"></i>
+                    </div>
+                    <h3>Configuración</h3>
+                    <p class="text-muted">Personalizar logo, colores y textos</p>
+                    <a href="configuracion.html" class="btn btn-secondary">Configurar</a>
+                </div>
+            </div>
+
+        <!-- Módulo: Catálogo -->
+<div class="col-md-4">
+    <div class="card text-center p-4">
+        <div class="card-icon text-purple">
+            <i class="bi bi-book"></i>
+        </div>
+        <h3>Catálogo</h3>
+        <p class="text-muted">Administrar marcas, modelos y colores</p>
+        <a href="catalogo.html" class="btn btn-purple" style="background-color: #6f42c1; color: white;">Gestionar Catálogo</a>
+    </div>
+</div>
+<!-- Módulo: Dashboard -->
+<div class="col-md-4">
+    <div class="card text-center p-4">
+        <div class="card-icon text-purple">
+            <i class="bi bi-bar-chart"></i>
+        </div>
+        <h3>Dashboard</h3>
+        <p class="text-muted">Estadísticas y análisis del taller</p>
+        <a href="dashboard.html" class="btn btn-purple" style="background-color: #6f42c1; color: white;">Ver Estadísticas</a>
+    </div>
+</div>
+<!-- Módulo: Componentes -->
+<div class="col-md-4">
+    <div class="card text-center p-4">
+        <div class="card-icon text-danger">
+            <i class="bi bi-box"></i>
+        </div>
+        <h3>Componentes</h3>
+        <p class="text-muted">Administrar inventario de componentes</p>
+        <a href="componentes.html" class="btn btn-danger">Gestionar Componentes</a>
+    </div>
+</div>
+        <div class="footer text-center mt-5 text-white">
+            <p>© 2025 Sistema de Gestión para Taller de Electrónica</p>
+            <p>Desarrollado para mejorar la eficiencia de tu taller</p>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Cargar nombre del taller desde la configuración
+        document.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch('http://localhost:3000/api/configuracion');
+                if (response.ok) {
+                    const config = await response.json();
+                    document.getElementById('nombreTaller').textContent = config.nombre_taller;
+                    
+                    // Aplicar colores personalizados
+                    document.documentElement.style.setProperty('--bs-primary', config.color_primario);
+                    document.documentElement.style.setProperty('--bs-success', config.color_exito);
+                    document.documentElement.style.setProperty('--bs-info', config.color_secundario);
+                }
+            } catch (error) {
+                console.log('Usando configuración por defecto');
+            }
+        });
+    </script>
+</body>
+</html>

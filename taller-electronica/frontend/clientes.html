@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👥 Gestión de Clientes - Taller Electrónico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .form-container { background: #f8f9fa; padding: 20px; border-radius: 8px; }
+        .table-container { margin-top: 30px; }
+        .action-btn { margin-right: 5px; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-tools me-2"></i>
+            <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="nueva_orden.html">📝 Nueva Orden</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ordenes.html">📋 Órdenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="clientes.html">👥 Clientes</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>👥 Gestión de Clientes</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalCliente">
+            <i class="bi bi-plus-circle"></i> Nuevo Cliente
+        </button>
+    </div>
+
+    <!-- Formulario Modal (Crear/Editar) -->
+    <div class="modal fade" id="modalCliente" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Registrar Nuevo Cliente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formCliente">
+                        <input type="hidden" id="id_cliente">
+                        <div class="mb-3">
+                            <label class="form-label">Cédula *</label>
+                            <input type="text" class="form-control" id="cedula" required maxlength="20">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre Completo *</label>
+                            <input type="text" class="form-control" id="nombre_completo" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Teléfono</label>
+                            <input type="text" class="form-control" id="telefono">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" id="email">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Dirección</label>
+                            <textarea class="form-control" id="direccion" rows="2"></textarea>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" id="btnGuardarCliente">Guardar Cliente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabla de Clientes -->
+    <div class="table-container">
+        <div class="card">
+            <div class="card-header">
+                <h5>📋 Listado de Clientes</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <input type="text" class="form-control" id="buscarCliente" placeholder="Buscar por cédula o nombre...">
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cédula</th>
+                                <th>Nombre</th>
+                                <th>Teléfono</th>
+                                <th>Email</th>
+                                <th>Registrado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaClientes">
+                            <!-- Los clientes se cargarán aquí dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let clientes = [];
+    const modal = new bootstrap.Modal(document.getElementById('modalCliente'));
+    const modalTitle = document.getElementById('modalTitle');
+    const form = document.getElementById('formCliente');
+    const btnGuardar = document.getElementById('btnGuardarCliente');
+
+    // Cargar clientes al iniciar
+    document.addEventListener('DOMContentLoaded', cargarClientes);
+
+    // Buscar clientes
+    document.getElementById('buscarCliente').addEventListener('input', function() {
+        const term = this.value.toLowerCase();
+        const filas = document.querySelectorAll('#tablaClientes tr');
+        filas.forEach(fila => {
+            const texto = fila.textContent.toLowerCase();
+            fila.style.display = texto.includes(term) ? '' : 'none';
+        });
+    });
+
+    // Abrir modal para nuevo cliente
+    document.querySelector('[data-bs-target="#modalCliente"]').addEventListener('click', function() {
+        modalTitle.textContent = 'Registrar Nuevo Cliente';
+        form.reset();
+        document.getElementById('id_cliente').value = '';
+    });
+
+    // Guardar cliente (crear o editar)
+    btnGuardar.addEventListener('click', async function() {
+        const id_cliente = document.getElementById('id_cliente').value;
+        const cedula = document.getElementById('cedula').value.trim();
+        const nombre_completo = document.getElementById('nombre_completo').value.trim();
+        const telefono = document.getElementById('telefono').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const direccion = document.getElementById('direccion').value.trim();
+
+        if (!cedula || !nombre_completo) {
+            alert('❌ Cédula y nombre son obligatorios');
+            return;
+        }
+
+        const cliente = { cedula, nombre_completo, telefono, email, direccion };
+
+        try {
+            let response;
+            if (id_cliente) {
+                // Actualizar
+                response = await fetch(`http://localhost:3000/api/clientes/${id_cliente}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cliente)
+                });
+            } else {
+                // Crear
+                response = await fetch('http://localhost:3000/api/clientes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(cliente)
+                });
+            }
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert(id_cliente ? '✅ Cliente actualizado' : '✅ Cliente creado');
+                modal.hide();
+                cargarClientes();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    });
+
+    // Cargar clientes desde backend
+    async function cargarClientes() {
+        try {
+            const response = await fetch('http://localhost:3000/api/clientes');
+            if (!response.ok) throw new Error('Error al cargar clientes');
+            clientes = await response.json();
+            renderizarTabla();
+        } catch (error) {
+            console.error(error);
+            document.getElementById('tablaClientes').innerHTML = '<tr><td colspan="7" class="text-center">Error al cargar clientes</td></tr>';
+        }
+    }
+
+    // Renderizar tabla
+    function renderizarTabla() {
+        const tbody = document.getElementById('tablaClientes');
+        if (clientes.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="7" class="text-center">No hay clientes registrados</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = clientes.map(cliente => `
+            <tr>
+                <td>${cliente.id_cliente}</td>
+                <td>${cliente.cedula}</td>
+                <td>${cliente.nombre_completo}</td>
+                <td>${cliente.telefono || '-'}</td>
+                <td>${cliente.email || '-'}</td>
+                <td>${new Date(cliente.fecha_registro).toLocaleDateString()}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning action-btn" onclick="editarCliente(${cliente.id_cliente})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger action-btn" onclick="eliminarCliente(${cliente.id_cliente})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // Editar cliente
+    window.editarCliente = function(id) {
+        const cliente = clientes.find(c => c.id_cliente == id);
+        if (!cliente) return;
+
+        modalTitle.textContent = 'Editar Cliente';
+        document.getElementById('id_cliente').value = cliente.id_cliente;
+        document.getElementById('cedula').value = cliente.cedula;
+        document.getElementById('nombre_completo').value = cliente.nombre_completo;
+        document.getElementById('telefono').value = cliente.telefono || '';
+        document.getElementById('email').value = cliente.email || '';
+        document.getElementById('direccion').value = cliente.direccion || '';
+
+        modal.show();
+    };
+
+    // Eliminar cliente
+    window.eliminarCliente = async function(id) {
+        if (!confirm('⚠️ ¿Está seguro de eliminar este cliente?')) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/clientes/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert('✅ Cliente eliminado');
+                cargarClientes();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.js"></script>
+<script>
+    // Cargar nombre del taller desde la configuración
+    document.addEventListener('DOMContentLoaded', async function() {
+        try {
+            const response = await fetch('http://localhost:3000/api/configuracion');
+            if (response.ok) {
+                const config = await response.json();
+                document.getElementById('nombreTaller').textContent = config.nombre_taller;
+            }
+        } catch (error) {
+            console.log('Usando configuración por defecto');
+        }
+    });
+// Verificar si se llamó desde nueva_orden.html con una cédula
+document.addEventListener('DOMContentLoaded', function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const cedula = urlParams.get('cedula');
+    const redirect = urlParams.get('redirect');
+
+    if (cedula) {
+        // Pre-llenar el campo de cédula
+        document.getElementById('cedula').value = cedula;
+        
+        // Si se especificó redirect, guardar en localStorage para volver después
+        if (redirect) {
+            localStorage.setItem('redirectAfterCreate', redirect);
+        }
+        
+        // Mostrar modal de nuevo cliente automáticamente
+        const modal = new bootstrap.Modal(document.getElementById('modalCliente'));
+        modal.show();
+        
+        // Opcional: mostrar mensaje
+        alert(`ℹ️ Creando nuevo cliente con cédula: ${cedula}`);
+    }
+});
+
+// Después de guardar un cliente, redirigir si se especificó
+function redirigirSiEsNecesario() {
+    const redirect = localStorage.getItem('redirectAfterCreate');
+    if (redirect) {
+        localStorage.removeItem('redirectAfterCreate');
+        window.location.href = redirect;
+    }
+}
+
+// Modificar la función de guardar cliente
+document.getElementById('btnGuardarCliente').addEventListener('click', async function() {
+    const id_cliente = document.getElementById('id_cliente').value;
+    const cedula = document.getElementById('cedula').value.trim();
+    const nombre_completo = document.getElementById('nombre_completo').value.trim();
+    const telefono = document.getElementById('telefono').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const direccion = document.getElementById('direccion').value.trim();
+
+    if (!cedula || !nombre_completo) {
+        alert('❌ Cédula y nombre son obligatorios');
+        return;
+    }
+
+    const cliente = { cedula, nombre_completo, telefono, email, direccion };
+
+    try {
+        let response;
+        let result;
+
+        if (id_cliente) {
+            // Actualizar cliente existente
+            response = await fetch(`http://localhost:3000/api/clientes/${id_cliente}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cliente)
+            });
+            result = await response.json();
+        } else {
+            // Intentar crear nuevo cliente
+            response = await fetch('http://localhost:3000/api/clientes', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(cliente)
+            });
+            result = await response.json();
+
+            // Si falla por duplicado, intentar actualizar (buscar por cédula)
+            if (response.status === 400 && result.error && result.error.includes('Ya existe')) {
+                // Buscar cliente por cédula
+                const searchResponse = await fetch(`http://localhost:3000/api/clientes?cedula=${cedula}`);
+                if (searchResponse.ok) {
+                    const clienteExistente = await searchResponse.json();
+                    // Actualizar cliente existente
+                    response = await fetch(`http://localhost:3000/api/clientes/${clienteExistente.id_cliente}`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(cliente)
+                    });
+                    result = await response.json();
+                }
+            }
+        }
+
+        // Siempre redirigir si hay éxito (200 o 201)
+        if (response.ok) {
+            const mensaje = id_cliente ? '✅ Cliente actualizado' : '✅ Cliente guardado';
+            alert(mensaje);
+            
+            // Cerrar modal
+            const modal = bootstrap.Modal.getInstance(document.getElementById('modalCliente'));
+            if (modal) modal.hide();
+            
+            // Recargar lista
+            cargarClientes();
+            
+        // Redirigir si venía de nueva_orden.html
+const redirect = localStorage.getItem('redirectAfterCreate');
+if (redirect) {
+    localStorage.removeItem('redirectAfterCreate');
+    
+    // Generar URL relativa
+    let url = redirect;
+    if (!url.startsWith('/')) {
+        url = '/' + url;
+    }
+    url += `?cedula=${encodeURIComponent(cedula)}&nombre=${encodeURIComponent(nombre_completo)}`;
+    
+    window.location.href = url;
+}
+        } else {
+            alert(`❌ Error: ${result.error || 'Error desconocido'}`);
+        }
+    } catch (error) {
+        alert('❌ Error de conexión con el servidor');
+        console.error(error);
+    }
+});</script>
+</body>
+</html>

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📦 Gestión de Componentes - Taller Electrónico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .form-container { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .stock-bajo { background-color: #fff3cd !important; }
+        .stock-agotado { background-color: #f8d7da !important; }
+        .action-btn { margin-right: 5px; }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-tools me-2"></i>
+            <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="nueva_orden.html">📝 Nueva Orden</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ordenes.html">📋 Órdenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="clientes.html">👥 Clientes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="componentes.html">📦 Componentes</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>📦 Gestión de Componentes</h2>
+        <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalComponente">
+            <i class="bi bi-plus-circle"></i> Nuevo Componente
+        </button>
+    </div>
+
+    <!-- Formulario Modal (Crear/Editar) -->
+    <div class="modal fade" id="modalComponente" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="modalTitle">Registrar Nuevo Componente</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formComponente">
+                        <input type="hidden" id="id_componente">
+                        <div class="mb-3">
+                            <label class="form-label">Nombre del Componente *</label>
+                            <input type="text" class="form-control" id="nombre_componente" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción</label>
+                            <textarea class="form-control" id="descripcion" rows="2"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stock Inicial</label>
+                            <input type="number" class="form-control" id="stock" min="0" value="0">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stock Mínimo</label>
+                            <input type="number" class="form-control" id="stock_minimo" min="0" value="5">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Precio Unitario ($)</label>
+                            <input type="number" class="form-control" id="precio_unitario" min="0" step="100">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Ubicación en Almacén</label>
+                            <input type="text" class="form-control" id="ubicacion_almacen" placeholder="Ej: Estante A3">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-success" id="btnGuardarComponente">Guardar Componente</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para actualizar stock -->
+    <div class="modal fade" id="modalStock" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Actualizar Stock</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formStock">
+                        <input type="hidden" id="id_componente_stock">
+                        <div class="mb-3">
+                            <label class="form-label">Cantidad a agregar/restar *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">+</span>
+                                <input type="number" class="form-control" id="cantidad_stock" required>
+                            </div>
+                            <div class="form-text">Use número positivo para agregar, negativo para restar.</div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" id="btnActualizarStock">Actualizar Stock</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filtros y búsqueda -->
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <input type="text" class="form-control" id="buscarComponente" placeholder="Buscar por nombre o descripción...">
+        </div>
+        <div class="col-md-6">
+            <select class="form-select" id="filtroStock">
+                <option value="">Todos los componentes</option>
+                <option value="bajo">Stock bajo (≤ mínimo)</option>
+                <option value="agotado">Agotados (stock = 0)</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Tabla de Componentes -->
+    <div class="card">
+        <div class="card-header">
+            <h5>📋 Listado de Componentes</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Componente</th>
+                            <th>Descripción</th>
+                            <th>Stock</th>
+                            <th>Mínimo</th>
+                            <th>Precio ($)</th>
+                            <th>Ubicación</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaComponentes">
+                        <!-- Los componentes se cargarán aquí dinámicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    let componentes = [];
+    const modalComponente = new bootstrap.Modal(document.getElementById('modalComponente'));
+    const modalStock = new bootstrap.Modal(document.getElementById('modalStock'));
+    const modalTitle = document.getElementById('modalTitle');
+
+    // Cargar componentes al iniciar
+    document.addEventListener('DOMContentLoaded', cargarComponentes);
+
+    // Buscar componentes
+    document.getElementById('buscarComponente').addEventListener('input', aplicarFiltros);
+    document.getElementById('filtroStock').addEventListener('change', aplicarFiltros);
+
+    // Abrir modal para nuevo componente
+    document.querySelector('[data-bs-target="#modalComponente"]').addEventListener('click', function() {
+        modalTitle.textContent = 'Registrar Nuevo Componente';
+        document.getElementById('formComponente').reset();
+        document.getElementById('id_componente').value = '';
+    });
+
+    // Guardar componente (crear o editar)
+    document.getElementById('btnGuardarComponente').addEventListener('click', async function() {
+        const id_componente = document.getElementById('id_componente').value;
+        const nombre_componente = document.getElementById('nombre_componente').value.trim();
+        const descripcion = document.getElementById('descripcion').value.trim() || null;
+        const stock = parseInt(document.getElementById('stock').value) || 0;
+        const stock_minimo = parseInt(document.getElementById('stock_minimo').value) || 5;
+        const precio_unitario = parseFloat(document.getElementById('precio_unitario').value) || null;
+        const ubicacion_almacen = document.getElementById('ubicacion_almacen').value.trim() || null;
+
+        if (!nombre_componente) {
+            alert('❌ El nombre del componente es obligatorio');
+            return;
+        }
+
+        const componente = {
+            nombre_componente,
+            descripcion,
+            stock,
+            stock_minimo,
+            precio_unitario,
+            ubicacion_almacen
+        };
+
+        try {
+            let response;
+            if (id_componente) {
+                // Actualizar
+                response = await fetch(`http://localhost:3000/api/componentes/${id_componente}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(componente)
+                });
+            } else {
+                // Crear
+                response = await fetch('http://localhost:3000/api/componentes', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(componente)
+                });
+            }
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert(id_componente ? '✅ Componente actualizado' : '✅ Componente creado');
+                modalComponente.hide();
+                cargarComponentes();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    });
+
+    // Abrir modal para actualizar stock
+    window.abrirModalStock = function(id) {
+        document.getElementById('id_componente_stock').value = id;
+        modalStock.show();
+    };
+
+    // Actualizar stock
+    document.getElementById('btnActualizarStock').addEventListener('click', async function() {
+        const id_componente = document.getElementById('id_componente_stock').value;
+        const cantidad = parseInt(document.getElementById('cantidad_stock').value);
+
+        if (!cantidad || cantidad === 0) {
+            alert('❌ La cantidad debe ser un número diferente de cero');
+            return;
+        }
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/componentes/${id_componente}/stock`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ cantidad })
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert('✅ Stock actualizado');
+                modalStock.hide();
+                cargarComponentes();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    });
+
+    // Cargar componentes desde backend
+    async function cargarComponentes() {
+        try {
+            const response = await fetch('http://localhost:3000/api/componentes');
+            if (!response.ok) throw new Error('Error al cargar componentes');
+            componentes = await response.json();
+            aplicarFiltros();
+        } catch (error) {
+            console.error(error);
+            document.getElementById('tablaComponentes').innerHTML = '<tr><td colspan="8" class="text-center">Error al cargar componentes</td></tr>';
+        }
+    }
+
+    // Aplicar filtros y búsqueda
+    function aplicarFiltros() {
+        const searchTerm = document.getElementById('buscarComponente').value.toLowerCase();
+        const filtroStock = document.getElementById('filtroStock').value;
+
+        let listaFiltrada = [...componentes];
+
+        // Filtro por búsqueda
+        if (searchTerm) {
+            listaFiltrada = listaFiltrada.filter(comp => 
+                comp.nombre_componente.toLowerCase().includes(searchTerm) ||
+                (comp.descripcion && comp.descripcion.toLowerCase().includes(searchTerm))
+            );
+        }
+
+        // Filtro por stock
+        if (filtroStock === 'bajo') {
+            listaFiltrada = listaFiltrada.filter(comp => comp.stock <= comp.stock_minimo);
+        } else if (filtroStock === 'agotado') {
+            listaFiltrada = listaFiltrada.filter(comp => comp.stock === 0);
+        }
+
+        renderizarTabla(listaFiltrada);
+    }
+
+    // Renderizar tabla
+    function renderizarTabla(lista) {
+        const tbody = document.getElementById('tablaComponentes');
+        if (lista.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="8" class="text-center">No hay componentes registrados</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = lista.map(comp => {
+            let claseFila = '';
+            if (comp.stock === 0) {
+                claseFila = 'stock-agotado';
+            } else if (comp.stock <= comp.stock_minimo) {
+                claseFila = 'stock-bajo';
+            }
+
+            return `
+                <tr class="${claseFila}">
+                    <td>${comp.id_componente}</td>
+                    <td><strong>${comp.nombre_componente}</strong></td>
+                    <td>${comp.descripcion || '-'}</td>
+                    <td><span class="badge bg-${comp.stock === 0 ? 'danger' : comp.stock <= comp.stock_minimo ? 'warning' : 'success'}">${comp.stock}</span></td>
+                    <td>${comp.stock_minimo}</td>
+                    <td>$${comp.precio_unitario ? comp.precio_unitario.toLocaleString() : '-'}</td>
+                    <td>${comp.ubicacion_almacen || '-'}</td>
+                    <td>
+                        <button class="btn btn-sm btn-warning action-btn" onclick="editarComponente(${comp.id_componente})">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-primary action-btn" onclick="abrirModalStock(${comp.id_componente})">
+                            <i class="bi bi-arrow-up-down"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger action-btn" onclick="eliminarComponente(${comp.id_componente})">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+    }
+
+    // Editar componente
+    window.editarComponente = function(id) {
+        const componente = componentes.find(c => c.id_componente == id);
+        if (!componente) return;
+
+        modalTitle.textContent = 'Editar Componente';
+        document.getElementById('id_componente').value = componente.id_componente;
+        document.getElementById('nombre_componente').value = componente.nombre_componente;
+        document.getElementById('descripcion').value = componente.descripcion || '';
+        document.getElementById('stock').value = componente.stock;
+        document.getElementById('stock_minimo').value = componente.stock_minimo;
+        document.getElementById('precio_unitario').value = componente.precio_unitario || '';
+        document.getElementById('ubicacion_almacen').value = componente.ubicacion_almacen || '';
+
+        modalComponente.show();
+    };
+
+    // Eliminar componente
+    window.eliminarComponente = async function(id) {
+        if (!confirm('⚠️ ¿Está seguro de eliminar este componente?')) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/componentes/${id}`, {
+                method: 'DELETE'
+            });
+
+            const result = await response.json();
+
+            if (response.ok) {
+                alert('✅ Componente eliminado');
+                cargarComponentes();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión con el servidor');
+            console.error(error);
+        }
+    };
+</script>
+</body>
+</html>

@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📚 Catálogo - Marcas, Modelos y Colores</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        .nav-tabs .nav-link { font-weight: 500; }
+        .form-container { background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px; }
+        .table-container { margin-top: 20px; }
+        .color-preview {
+            width: 20px;
+            height: 20px;
+            border: 1px solid #ccc;
+            display: inline-block;
+            margin-right: 8px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-tools me-2"></i>
+            <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="nueva_orden.html">📝 Nueva Orden</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ordenes.html">📋 Órdenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="clientes.html">👥 Clientes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="catalogo.html">📚 Catálogo</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h2 class="mb-4">📚 Gestión de Catálogo</h2>
+
+    <!-- Pestañas -->
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="marcas-tab" data-bs-toggle="tab" data-bs-target="#marcas" type="button">Marcas</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="modelos-tab" data-bs-toggle="tab" data-bs-target="#modelos" type="button">Modelos</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="colores-tab" data-bs-toggle="tab" data-bs-target="#colores" type="button">Colores</button>
+        </li>
+    </ul>
+
+    <div class="tab-content mt-4" id="myTabContent">
+        <!-- Pestaña: Marcas -->
+        <div class="tab-pane fade show active" id="marcas" role="tabpanel">
+            <div class="form-container">
+                <h5>➕ Agregar Nueva Marca</h5>
+                <form id="formMarca">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre de la Marca *</label>
+                        <input type="text" class="form-control" id="nombre_marca" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Guardar Marca</button>
+                </form>
+            </div>
+            <div class="table-container">
+                <h5>📋 Listado de Marcas</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nombre</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaMarcas">
+                            <!-- Se llenará dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña: Modelos -->
+        <div class="tab-pane fade" id="modelos" role="tabpanel">
+            <div class="form-container">
+                <h5>➕ Agregar Nuevo Modelo</h5>
+                <form id="formModelo">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del Modelo *</label>
+                        <input type="text" class="form-control" id="nombre_modelo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Marca *</label>
+                        <select class="form-select" id="id_marca_modelo" required>
+                            <option value="">Cargando marcas...</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-success">Guardar Modelo</button>
+                </form>
+            </div>
+            <div class="table-container">
+                <h5>📋 Listado de Modelos</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Modelo</th>
+                                <th>Marca</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaModelos">
+                            <!-- Se llenará dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pestaña: Colores -->
+        <div class="tab-pane fade" id="colores" role="tabpanel">
+            <div class="form-container">
+                <h5>➕ Agregar Nuevo Color</h5>
+                <form id="formColor">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre del Color *</label>
+                        <input type="text" class="form-control" id="nombre_color" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Código Hexadecimal (ej: #FF5733)</label>
+                        <input type="text" class="form-control" id="codigo_hex" placeholder="#000000">
+                    </div>
+                    <button type="submit" class="btn btn-warning">Guardar Color</button>
+                </form>
+            </div>
+            <div class="table-container">
+                <h5>📋 Listado de Colores</h5>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Color</th>
+                                <th>Código</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaColores">
+                            <!-- Se llenará dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarMarcas();
+        cargarModelos();
+        cargarColores();
+        cargarSelectMarcas();
+    });
+
+    // =====================
+    // MARCAS
+    // =====================
+    async function cargarMarcas() {
+        try {
+            const response = await fetch('http://localhost:3000/api/marcas');
+            if (!response.ok) throw new Error('Error al cargar marcas');
+            const marcas = await response.json();
+            renderizarTablaMarcas(marcas);
+        } catch (error) {
+            console.error(error);
+            document.getElementById('tablaMarcas').innerHTML = '<tr><td colspan="3">Error al cargar marcas</td></tr>';
+        }
+    }
+
+    function renderizarTablaMarcas(marcas) {
+        const tbody = document.getElementById('tablaMarcas');
+        if (marcas.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3">No hay marcas registradas</td></tr>';
+            return;
+        }
+        tbody.innerHTML = marcas.map(marca => `
+            <tr>
+                <td>${marca.id_marca}</td>
+                <td>${marca.nombre_marca}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editarMarca(${marca.id_marca}, '${marca.nombre_marca}')">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="eliminarMarca(${marca.id_marca})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('formMarca').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const nombre = document.getElementById('nombre_marca').value.trim();
+        if (!nombre) return;
+
+        try {
+            const response = await fetch('http://localhost:3000/api/marcas', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre_marca: nombre })
+            });
+
+            const result = await response.json();
+            if (response.ok) {
+                alert('✅ Marca creada');
+                document.getElementById('formMarca').reset();
+                cargarMarcas();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    });
+
+    window.editarMarca = async function(id, nombreActual) {
+        const nuevoNombre = prompt('Editar nombre de la marca:', nombreActual);
+        if (!nuevoNombre || nuevoNombre === nombreActual) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/marcas/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre_marca: nuevoNombre })
+            });
+
+            if (response.ok) {
+                alert('✅ Marca actualizada');
+                cargarMarcas();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+
+    window.eliminarMarca = async function(id) {
+        if (!confirm('⚠️ ¿Está seguro? Esto puede afectar modelos y órdenes existentes.')) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/marcas/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert('✅ Marca eliminada');
+                cargarMarcas();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+
+    // =====================
+    // MODELOS
+    // =====================
+    async function cargarModelos() {
+        try {
+            const response = await fetch('http://localhost:3000/api/modelos');
+            if (!response.ok) throw new Error('Error al cargar modelos');
+            const modelos = await response.json();
+            renderizarTablaModelos(modelos);
+        } catch (error) {
+            console.error(error);
+            document.getElementById('tablaModelos').innerHTML = '<tr><td colspan="4">Error al cargar modelos</td></tr>';
+        }
+    }
+
+    async function cargarSelectMarcas() {
+        try {
+            const response = await fetch('http://localhost:3000/api/marcas');
+            if (!response.ok) throw new Error('Error al cargar marcas');
+            const marcas = await response.json();
+
+            const select = document.getElementById('id_marca_modelo');
+            select.innerHTML = '<option value="">Seleccione una marca</option>';
+            marcas.forEach(marca => {
+                const option = document.createElement('option');
+                option.value = marca.id_marca;
+                option.textContent = marca.nombre_marca;
+                select.appendChild(option);
+            });
+        } catch (error) {
+            console.error(error);
+        }
+    }
+
+    function renderizarTablaModelos(modelos) {
+        const tbody = document.getElementById('tablaModelos');
+        if (modelos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">No hay modelos registrados</td></tr>';
+            return;
+        }
+        tbody.innerHTML = modelos.map(modelo => `
+            <tr>
+                <td>${modelo.id_modelo}</td>
+                <td>${modelo.nombre_modelo}</td>
+                <td>${modelo.nombre_marca}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editarModelo(${modelo.id_modelo}, '${modelo.nombre_modelo}', ${modelo.id_marca})">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="eliminarModelo(${modelo.id_modelo})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('formModelo').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const nombre = document.getElementById('nombre_modelo').value.trim();
+        const marcaId = document.getElementById('id_marca_modelo').value;
+        if (!nombre || !marcaId) return;
+
+        try {
+            const response = await fetch('http://localhost:3000/api/modelos', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre_modelo: nombre, id_marca: parseInt(marcaId) })
+            });
+
+            const result = await response.json();
+            if (response.ok) {
+                alert('✅ Modelo creado');
+                document.getElementById('formModelo').reset();
+                cargarModelos();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    });
+
+    window.editarModelo = async function(id, nombreActual, marcaActual) {
+        const nuevoNombre = prompt('Editar nombre del modelo:', nombreActual);
+        if (!nuevoNombre) return;
+
+        // Aquí podrías mostrar un select de marcas, pero por simplicidad usamos prompt
+        const nuevaMarca = prompt('ID de la nueva marca (dejar en blanco para no cambiar):', marcaActual);
+        const idMarca = nuevaMarca ? parseInt(nuevaMarca) : parseInt(marcaActual);
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/modelos/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre_modelo: nuevoNombre, id_marca: idMarca })
+            });
+
+            if (response.ok) {
+                alert('✅ Modelo actualizado');
+                cargarModelos();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+
+    window.eliminarModelo = async function(id) {
+        if (!confirm('⚠️ ¿Está seguro? Esto puede afectar órdenes existentes.')) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/modelos/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert('✅ Modelo eliminado');
+                cargarModelos();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+
+    // =====================
+    // COLORES
+    // =====================
+    async function cargarColores() {
+        try {
+            const response = await fetch('http://localhost:3000/api/colores');
+            if (!response.ok) throw new Error('Error al cargar colores');
+            const colores = await response.json();
+            renderizarTablaColores(colores);
+        } catch (error) {
+            console.error(error);
+            document.getElementById('tablaColores').innerHTML = '<tr><td colspan="4">Error al cargar colores</td></tr>';
+        }
+    }
+
+    function renderizarTablaColores(colores) {
+        const tbody = document.getElementById('tablaColores');
+        if (colores.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4">No hay colores registrados</td></tr>';
+            return;
+        }
+        tbody.innerHTML = colores.map(color => `
+            <tr>
+                <td>${color.id_color}</td>
+                <td>
+                    <span class="color-preview" style="background-color: ${color.codigo_hex || '#ffffff'};"></span>
+                    ${color.nombre_color}
+                </td>
+                <td>${color.codigo_hex || '-'}</td>
+                <td>
+                    <button class="btn btn-sm btn-warning" onclick="editarColor(${color.id_color}, '${color.nombre_color}', '${color.codigo_hex || ''}')">
+                        <i class="bi bi-pencil"></i>
+                    </button>
+                    <button class="btn btn-sm btn-danger" onclick="eliminarColor(${color.id_color})">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    document.getElementById('formColor').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const nombre = document.getElementById('nombre_color').value.trim();
+        const codigo = document.getElementById('codigo_hex').value.trim() || null;
+        if (!nombre) return;
+
+        try {
+            const response = await fetch('http://localhost:3000/api/colores', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre_color: nombre, codigo_hex: codigo })
+            });
+
+            const result = await response.json();
+            if (response.ok) {
+                alert('✅ Color creado');
+                document.getElementById('formColor').reset();
+                cargarColores();
+            } else {
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    });
+
+    window.editarColor = async function(id, nombreActual, codigoActual) {
+        const nuevoNombre = prompt('Editar nombre del color:', nombreActual);
+        if (!nuevoNombre) return;
+
+        const nuevoCodigo = prompt('Nuevo código hexadecimal (dejar vacío si no cambia):', codigoActual || '');
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/colores/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    nombre_color: nuevoNombre, 
+                    codigo_hex: nuevoCodigo || null 
+                })
+            });
+
+            if (response.ok) {
+                alert('✅ Color actualizado');
+                cargarColores();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+
+    window.eliminarColor = async function(id) {
+        if (!confirm('⚠️ ¿Está seguro? Esto puede afectar órdenes existentes.')) return;
+
+        try {
+            const response = await fetch(`http://localhost:3000/api/colores/${id}`, {
+                method: 'DELETE'
+            });
+
+            if (response.ok) {
+                alert('✅ Color eliminado');
+                cargarColores();
+            } else {
+                const result = await response.json();
+                alert(`❌ Error: ${result.error}`);
+            }
+        } catch (error) {
+            alert('❌ Error de conexión');
+        }
+    };
+</script>
+
+</body>
+</html>

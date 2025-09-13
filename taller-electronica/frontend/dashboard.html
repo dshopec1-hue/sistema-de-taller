@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📊 Dashboard - Taller Electrónico</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .stat-card {
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+        .table-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    <div class="container">
+        <a class="navbar-brand" href="index.html">
+            <i class="bi bi-tools me-2"></i>
+            <span id="nombreTaller">TALLER ELECTRÓNICO</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link" href="nueva_orden.html">📝 Nueva Orden</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="ordenes.html">📋 Órdenes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="clientes.html">👥 Clientes</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link active" href="dashboard.html">📊 Dashboard</a>
+                </li>
+            </ul>
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="configuracion.html">⚙️ Configuración</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-4">
+    <h2 class="mb-4">📊 Dashboard - Estadísticas del Taller</h2>
+
+    <!-- Estadísticas rápidas -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-icon text-primary">
+                    <i class="bi bi-list-check"></i>
+                </div>
+                <h3 id="totalOrdenes" class="display-4">0</h3>
+                <p class="text-muted">Órdenes Totales</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-icon text-success">
+                    <i class="bi bi-cash"></i>
+                </div>
+                <h3 id="ingresosMes" class="display-4">$0</h3>
+                <p class="text-muted">Ingresos Mes</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-icon text-info">
+                    <i class="bi bi-people"></i>
+                </div>
+                <h3 id="clientesActivos" class="display-4">0</h3>
+                <p class="text-muted">Clientes Activos</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card text-center p-3">
+                <div class="stat-icon text-warning">
+                    <i class="bi bi-tools"></i>
+                </div>
+                <h3 id="equiposReparados" class="display-4">0</h3>
+                <p class="text-muted">Equipos Reparados</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Gráfico: Órdenes por estado -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>📋 Órdenes por Estado</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="ordenesChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráfico: Ingresos mensuales -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5>💰 Ingresos Mensuales (Últimos 6 meses)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="ingresosChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-4">
+        <!-- Top 5 marcas -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>📱 Top 5 Marcas Reparadas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="marcasChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top 5 clientes -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>👥 Top 5 Clientes Frecuentes</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Cliente</th>
+                                    <th>Órdenes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topClientesTable">
+                                <tr><td colspan="2" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top 5 componentes -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5>🔧 Top 5 Componentes Usados</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Componente</th>
+                                    <th>Usado</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topComponentesTable">
+                                <tr><td colspan="2" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Órdenes pendientes de entrega -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5>⏰ Órdenes Pendientes de Entrega (Próximos 7 días)</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID Orden</th>
+                                    <th>Cliente</th>
+                                    <th>Equipo</th>
+                                    <th>Fecha Estimada</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordenesPendientesTable">
+                                <tr><td colspan="5" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        cargarDashboard();
+    });
+
+    async function cargarDashboard() {
+        try {
+            // Cargar nombre del taller
+            const configResponse = await fetch('http://localhost:3000/api/configuracion');
+            if (configResponse.ok) {
+                const config = await configResponse.json();
+                document.getElementById('nombreTaller').textContent = config.nombre_taller;
+            }
+
+            // Cargar todas las estadísticas en paralelo
+            const [
+                resumenOrdenes,
+                ingresosMensuales,
+                topMarcas,
+                topClientes,
+                topComponentes,
+                ordenesPendientes
+            ] = await Promise.all([
+                fetch('http://localhost:3000/api/dashboard/resumen-ordenes').then(r => r.json()),
+                fetch('http://localhost:3000/api/dashboard/ingresos-mensuales').then(r => r.json()),
+                fetch('http://localhost:3000/api/dashboard/top-marcas').then(r => r.json()),
+                fetch('http://localhost:3000/api/dashboard/top-clientes').then(r => r.json()),
+                fetch('http://localhost:3000/api/dashboard/top-componentes').then(r => r.json()),
+                fetch('http://localhost:3000/api/dashboard/ordenes-pendientes').then(r => r.json())
+            ]);
+
+            // Actualizar estadísticas rápidas
+            const totalOrdenes = resumenOrdenes.reduce((sum, item) => sum + item.total, 0);
+            const ingresosMes = ingresosMensuales.length > 0 ? 
+                ingresosMensuales[0].ingresos : 0;
+            const clientesActivos = topClientes.length;
+            const equiposReparados = totalOrdenes;
+
+            document.getElementById('totalOrdenes').textContent = totalOrdenes.toLocaleString();
+            document.getElementById('ingresosMes').textContent = `$${ingresosMes.toLocaleString()}`;
+            document.getElementById('clientesActivos').textContent = clientesActivos.toLocaleString();
+            document.getElementById('equiposReparados').textContent = equiposReparados.toLocaleString();
+
+            // Crear gráficos
+            crearGraficoOrdenes(resumenOrdenes);
+            crearGraficoIngresos(ingresosMensuales);
+            crearGraficoMarcas(topMarcas);
+            renderizarTopClientes(topClientes);
+            renderizarTopComponentes(topComponentes);
+            renderizarOrdenesPendientes(ordenesPendientes);
+
+        } catch (error) {
+            console.error('Error al cargar dashboard:', error);
+            alert('❌ Error al cargar las estadísticas. Verifica la conexión con el servidor.');
+        }
+    }
+
+    function crearGraficoOrdenes(data) {
+        const ctx = document.getElementById('ordenesChart').getContext('2d');
+        const labels = data.map(item => item.nombre_estado);
+        const values = data.map(item => item.total);
+        
+        // Colores según estado
+        const backgroundColors = [
+            '#ffc107', // Recibido
+            '#17a2b8', // Diagnóstico
+            '#007bff', // Reparación
+            '#28a745', // Listo
+            '#6c757d', // Entregado
+            '#dc3545'  // Cancelado
+        ].slice(0, data.length);
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: backgroundColors,
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom'
+                    }
+                }
+            }
+        });
+    }
+
+    function crearGraficoIngresos(data) {
+        // Tomar últimos 6 meses
+        const ultimos6 = data.slice(0, 6).reverse();
+        const labels = ultimos6.map(item => `${item.mes}/${item.anio}`);
+        const values = ultimos6.map(item => item.ingresos);
+
+        const ctx = document.getElementById('ingresosChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Ingresos ($)',
+                    data: values,
+                    borderColor: '#28a745',
+                    backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                    borderWidth: 2,
+                    fill: true,
+                    tension: 0.3
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toLocaleString();
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function crearGraficoMarcas(data) {
+        const ctx = document.getElementById('marcasChart').getContext('2d');
+        const labels = data.map(item => item.nombre_marca);
+        const values = data.map(item => item.total_reparaciones);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Reparaciones',
+                    data: values,
+                    backgroundColor: '#007bff',
+                    borderColor: '#0056b3',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    function renderizarTopClientes(data) {
+        const tbody = document.getElementById('topClientesTable');
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" class="text-center">No hay clientes registrados</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map(cliente => `
+            <tr>
+                <td>${cliente.nombre_completo}<br><small class="text-muted">${cliente.cedula}</small></td>
+                <td class="text-center">${cliente.total_ordenes}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderizarTopComponentes(data) {
+        const tbody = document.getElementById('topComponentesTable');
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="2" class="text-center">No hay componentes usados</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map(componente => `
+            <tr>
+                <td>${componente.nombre_componente}</td>
+                <td class="text-center">${componente.total_usado}</td>
+            </tr>
+        `).join('');
+    }
+
+    function renderizarOrdenesPendientes(data) {
+        const tbody = document.getElementById('ordenesPendientesTable');
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="text-center">No hay órdenes pendientes</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = data.map(orden => `
+            <tr>
+                <td>ORD-${orden.id_orden}</td>
+                <td>${orden.cliente}</td>
+                <td>${orden.nombre_marca} ${orden.nombre_modelo}</td>
+                <td>${new Date(orden.fecha_estimada_entrega).toLocaleDateString()}</td>
+                <td>
+                    <a href="detalle_orden.html?id=${orden.id_orden}" class="btn btn-sm btn-primary">
+                        <i class="bi bi-eye"></i> Ver
+                    </a>
+                </td>
+            </tr>
+        `).join('');
+    }
+</script>
+</body>
+</html>
